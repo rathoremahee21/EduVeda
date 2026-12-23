@@ -2,14 +2,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 
-interface DashboardData {
-  student: {
-    fullName: string;
-    email: string;
-    classLevel: number;
-  };
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
+interface StudentDashboardData {
+  success: boolean;
+  message: string;
   statistics: {
     totalQuestions: number;
     solvedQuestions: number;
@@ -24,7 +23,9 @@ interface DashboardData {
 }
 
 export default function StudentDashboard() {
-  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+  const [dashboard, setDashboard] =
+    useState<StudentDashboardData | null>(null);
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -39,8 +40,9 @@ export default function StudentDashboard() {
 
       try {
         const response = await fetch(
-          "http://localhost:5000/api/dashboard/student",
+          `${API_URL}/api/dashboard/student`,
           {
+            method: "GET",
             headers: {
               Authorization: `Bearer ${token}`,
             },
@@ -73,66 +75,88 @@ export default function StudentDashboard() {
   };
 
   if (loading) {
-    return <main className="p-10 text-center">Loading dashboard...</main>;
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-green-50">
+        <p className="text-lg font-medium text-green-800">
+          Loading student dashboard...
+        </p>
+      </main>
+    );
   }
 
   if (error || !dashboard) {
     return (
-      <main className="p-10 text-center text-red-600">
-        {error || "Dashboard could not be loaded"}
+      <main className="flex min-h-screen items-center justify-center bg-green-50 px-4">
+        <div className="rounded-xl bg-white p-8 text-center shadow">
+          <p className="text-red-600">
+            {error || "Dashboard could not be loaded"}
+          </p>
+
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-5 rounded-lg bg-green-700 px-5 py-2 text-white hover:bg-green-800"
+          >
+            Try Again
+          </button>
+        </div>
       </main>
     );
   }
 
   return (
     <main className="min-h-screen bg-green-50">
-      <nav className="flex items-center justify-between bg-white px-8 py-5 shadow-sm">
-        <h1 className="text-2xl font-bold text-green-800">EDUVEDA</h1>
+      <nav className="flex items-center justify-between bg-white px-6 py-5 shadow-sm md:px-10">
+        <h1 className="text-2xl font-bold text-green-800">
+          EDUVEDA
+        </h1>
 
-        <button
-          onClick={logout}
-          className="rounded-lg bg-green-700 px-5 py-2 text-white hover:bg-green-800"
-        >
-          Logout
-        </button>
+        <div className="flex items-center gap-4">
+          <span className="hidden font-medium text-gray-600 sm:block">
+            Student Panel
+          </span>
+
+          <button
+            onClick={logout}
+            className="rounded-lg bg-green-700 px-5 py-2 text-sm font-semibold text-white hover:bg-green-800"
+          >
+            Logout
+          </button>
+        </div>
       </nav>
 
       <section className="mx-auto max-w-6xl px-6 py-10">
-        <h2 className="text-3xl font-bold text-gray-800">
-          Welcome, {dashboard.student.fullName}!
-        </h2>
+        <div>
+          <p className="font-semibold text-green-700">
+            STUDENT PORTAL
+          </p>
 
-        <p className="mt-2 text-gray-600">
-          Class {dashboard.student.classLevel} · {dashboard.student.email}
-        </p>
+          <h2 className="mt-2 text-3xl font-bold text-gray-800">
+            Student Dashboard
+          </h2>
 
-        <div className="mt-6">
-  <Link
-    href="/student/questions"
-    className="inline-block rounded-lg bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800 transition"
-  >
-    + Ask a Question
-  </Link>
-</div>
+          <p className="mt-2 text-gray-600">
+            Track your learning progress and submitted questions.
+          </p>
+        </div>
 
-        <div className="mt-8 grid gap-5 sm:grid-cols-3">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-xl bg-white p-6 shadow-sm">
-            <p className="text-gray-500">Total Questions</p>
-            <h3 className="mt-2 text-3xl font-bold text-green-700">
+            <p className="text-sm text-gray-500">Total Questions</p>
+            <h3 className="mt-3 text-3xl font-bold text-green-700">
               {dashboard.statistics.totalQuestions}
             </h3>
           </div>
 
           <div className="rounded-xl bg-white p-6 shadow-sm">
-            <p className="text-gray-500">Solved Questions</p>
-            <h3 className="mt-2 text-3xl font-bold text-green-700">
+            <p className="text-sm text-gray-500">Solved Questions</p>
+            <h3 className="mt-3 text-3xl font-bold text-green-700">
               {dashboard.statistics.solvedQuestions}
             </h3>
           </div>
 
           <div className="rounded-xl bg-white p-6 shadow-sm">
-            <p className="text-gray-500">Pending Questions</p>
-            <h3 className="mt-2 text-3xl font-bold text-green-700">
+            <p className="text-sm text-gray-500">Pending Questions</p>
+            <h3 className="mt-3 text-3xl font-bold text-green-700">
               {dashboard.statistics.pendingQuestions}
             </h3>
           </div>
@@ -144,11 +168,11 @@ export default function StudentDashboard() {
           </h3>
 
           {dashboard.recentQuestions.length === 0 ? (
-            <p className="mt-4 text-gray-500">
-              You haven't submitted any questions yet.
+            <p className="mt-4 rounded-lg bg-green-50 p-5 text-gray-600">
+              You have not submitted any questions yet.
             </p>
           ) : (
-            <div className="mt-4 space-y-3">
+            <div className="mt-5 space-y-4">
               {dashboard.recentQuestions.map((question) => (
                 <div
                   key={question._id}
@@ -157,13 +181,27 @@ export default function StudentDashboard() {
                   <p className="font-medium text-gray-800">
                     {question.questionText || "Image-based question"}
                   </p>
-                  <p className="mt-1 text-sm text-gray-500">
+
+                  <p className="mt-2 text-sm text-gray-500">
                     Status: {question.status}
+                  </p>
+
+                  <p className="mt-1 text-xs text-gray-400">
+                    {new Date(question.createdAt).toLocaleDateString()}
                   </p>
                 </div>
               ))}
             </div>
           )}
+        </div>
+
+        <div className="mt-8">
+          <a
+            href="/student/questions"
+            className="inline-block rounded-lg bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800"
+          >
+            Ask a Question
+          </a>
         </div>
       </section>
     </main>

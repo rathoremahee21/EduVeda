@@ -4,6 +4,9 @@
 import { useState } from "react";
 import Link from "next/link";
 
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
 export default function AdminLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,7 +21,7 @@ export default function AdminLogin() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/admin/login",
+        `${API_URL}/api/auth/admin/login`,
         {
           method: "POST",
           headers: {
@@ -50,7 +53,6 @@ export default function AdminLogin() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-green-50 px-4 py-10">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
-
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-green-800">
             EDUVEDA
@@ -66,7 +68,6 @@ export default function AdminLogin() {
         </div>
 
         <form onSubmit={handleLogin} className="space-y-5">
-
           <div>
             <label className="mb-2 block text-sm font-medium text-gray-700">
               Admin Email
@@ -110,7 +111,6 @@ export default function AdminLogin() {
           >
             {loading ? "Logging in..." : "Admin Login"}
           </button>
-
         </form>
 
         <div className="mt-6 text-center">
@@ -121,7 +121,6 @@ export default function AdminLogin() {
             Back to Home
           </Link>
         </div>
-
       </div>
     </main>
   );

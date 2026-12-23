@@ -11,7 +11,7 @@ export default function StudentRegister() {
   const [classLevel, setClassLevel] = useState("10");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
+ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
   const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -19,7 +19,7 @@ export default function StudentRegister() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:5000/api/auth/register", {
+      const response = await fetch(`${API_URL}/api/auth/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

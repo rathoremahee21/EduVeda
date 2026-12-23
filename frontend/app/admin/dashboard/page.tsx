@@ -3,6 +3,9 @@
 
 import { useEffect, useState } from "react";
 
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
 interface AdminDashboardData {
   success: boolean;
   message: string;
@@ -42,7 +45,7 @@ export default function AdminDashboard() {
 
       try {
         const response = await fetch(
-          "http://localhost:5000/api/dashboard/admin",
+          `${API_URL}/api/dashboard/admin`,
           {
             method: "GET",
             headers: {
@@ -107,7 +110,6 @@ export default function AdminDashboard() {
 
   return (
     <main className="min-h-screen bg-green-50">
-
       {/* Navigation Bar */}
       <nav className="flex items-center justify-between bg-white px-6 py-5 shadow-sm md:px-10">
         <h1 className="text-2xl font-bold text-green-800">
@@ -130,7 +132,6 @@ export default function AdminDashboard() {
 
       {/* Dashboard Content */}
       <section className="mx-auto max-w-6xl px-6 py-10">
-
         <div>
           <p className="font-semibold text-green-700">
             ADMINISTRATION
@@ -147,52 +148,37 @@ export default function AdminDashboard() {
 
         {/* Statistics Cards */}
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-
           <div className="rounded-xl bg-white p-6 shadow-sm">
-            <p className="text-sm text-gray-500">
-              Total Students
-            </p>
-
+            <p className="text-sm text-gray-500">Total Students</p>
             <h3 className="mt-3 text-3xl font-bold text-green-700">
               {dashboard.statistics.totalStudents}
             </h3>
           </div>
 
           <div className="rounded-xl bg-white p-6 shadow-sm">
-            <p className="text-sm text-gray-500">
-              Total Questions
-            </p>
-
+            <p className="text-sm text-gray-500">Total Questions</p>
             <h3 className="mt-3 text-3xl font-bold text-green-700">
               {dashboard.statistics.totalQuestions}
             </h3>
           </div>
 
           <div className="rounded-xl bg-white p-6 shadow-sm">
-            <p className="text-sm text-gray-500">
-              Solved Questions
-            </p>
-
+            <p className="text-sm text-gray-500">Solved Questions</p>
             <h3 className="mt-3 text-3xl font-bold text-green-700">
               {dashboard.statistics.solvedQuestions}
             </h3>
           </div>
 
           <div className="rounded-xl bg-white p-6 shadow-sm">
-            <p className="text-sm text-gray-500">
-              Pending Review
-            </p>
-
+            <p className="text-sm text-gray-500">Pending Review</p>
             <h3 className="mt-3 text-3xl font-bold text-green-700">
               {dashboard.statistics.pendingReview}
             </h3>
           </div>
-
         </div>
 
         {/* Recent Questions */}
         <div className="mt-10 rounded-xl bg-white p-6 shadow-sm">
-
           <h3 className="text-xl font-bold text-gray-800">
             Recent Questions
           </h3>
@@ -203,7 +189,6 @@ export default function AdminDashboard() {
             </p>
           ) : (
             <div className="mt-5 space-y-4">
-
               {dashboard.recentQuestions.map((question) => (
                 <div
                   key={question._id}
@@ -226,12 +211,9 @@ export default function AdminDashboard() {
                   </p>
                 </div>
               ))}
-
             </div>
           )}
-
         </div>
-
       </section>
     </main>
   );

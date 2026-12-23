@@ -18,7 +18,7 @@ const [canSolve, setCanSolve] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -52,7 +52,7 @@ const [canSolve, setCanSolve] = useState(false);
         formData.append("image", image);
 
         response = await fetch(
-          "http://localhost:5000/api/questions/image",
+         `${API_URL}/api/questions/image`,
           {
             method: "POST",
             headers: {
@@ -63,7 +63,7 @@ const [canSolve, setCanSolve] = useState(false);
         );
       } else {
         response = await fetch(
-          "http://localhost:5000/api/questions",
+         `${API_URL}/api/questions`,
           {
             method: "POST",
             headers: {
@@ -131,7 +131,7 @@ setImage(null);
     setLoading(true);
 
     const response = await fetch(
-      `http://localhost:5000/api/questions/${reviewQuestionId}/confirm`,
+      `${API_URL}/api/questions/${reviewQuestionId}/confirm`,
       {
         method: "PATCH",
         headers: {
@@ -179,7 +179,7 @@ const handleSolveQuestion = async () => {
         setLoading(true);
 
         const response = await fetch(
-            `http://localhost:5000/api/questions/${activeQuestionId}/solve`,
+            `${API_URL}/api/questions/${activeQuestionId}/solve`,
             {
                 method: "POST",
                 headers: {
