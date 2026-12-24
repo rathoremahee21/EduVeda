@@ -1,14 +1,12 @@
-
 const Question = require("../models/Question");
 const User = require("../models/User");
-const extractTextFromImage = require("../services/ocrService");
-//const solveLinearEquation = require("../services/solverService");
+const extractMathFromImage = require("../services/mathOcrService");
 const solveMathQuestion = require("../services/aiSolverService");
+
 const submitTextQuestion = async (req, res) => {
     try {
         const { questionText } = req.body;
 
-        // 1. Validate question text
         if (!questionText || !questionText.trim()) {
             return res.status(400).json({
                 success: false,
@@ -16,7 +14,6 @@ const submitTextQuestion = async (req, res) => {
             });
         }
 
-        // 2. Find the authenticated student
         const student = await User.findOne({
             _id: req.user.userId,
             role: "student"
@@ -29,7 +26,6 @@ const submitTextQuestion = async (req, res) => {
             });
         }
 
-        // 3. Save the question in MongoDB
         const question = await Question.create({
             studentId: student._id,
             classLevel: student.classLevel,
@@ -38,7 +34,6 @@ const submitTextQuestion = async (req, res) => {
             status: "submitted"
         });
 
-        // 4. Send successful response
         return res.status(201).json({
             success: true,
             message: "Question submitted successfully",
@@ -55,10 +50,8 @@ const submitTextQuestion = async (req, res) => {
     }
 };
 
-
 const submitImageQuestion = async (req, res) => {
     try {
-        // 1. Check whether an image was uploaded
         if (!req.file) {
             return res.status(400).json({
                 success: false,
@@ -66,7 +59,6 @@ const submitImageQuestion = async (req, res) => {
             });
         }
 
-        // 2. Find the authenticated student
         const student = await User.findOne({
             _id: req.user.userId,
             role: "student"
@@ -79,7 +71,6 @@ const submitImageQuestion = async (req, res) => {
             });
         }
 
-        // 3. Save the image question in MongoDB
         const question = await Question.create({
             studentId: student._id,
             classLevel: student.classLevel,
@@ -89,12 +80,10 @@ const submitImageQuestion = async (req, res) => {
         });
 
         try {
-            // 4. Extract text from the uploaded image
-            const extractedText = await extractTextFromImage(
+            const extractedText = await extractMathFromImage(
                 req.file.path
             );
 
-            // 5. Update the question with extracted text
             question.extractedText = extractedText;
             question.status = "review_required";
 
@@ -102,12 +91,12 @@ const submitImageQuestion = async (req, res) => {
 
             return res.status(201).json({
                 success: true,
-                message: "Image uploaded and text extracted successfully",
+                message: "Image uploaded and question transcribed successfully",
                 question
             });
 
         } catch (ocrError) {
-            console.error("OCR Error:", ocrError.message);
+            console.error("Math OCR Error:", ocrError.message);
 
             question.status = "failed";
             await question.save();
@@ -128,7 +117,6 @@ const submitImageQuestion = async (req, res) => {
         });
     }
 };
-
 
 const getMyQuestions = async (req, res) => {
     try {
@@ -152,7 +140,6 @@ const getMyQuestions = async (req, res) => {
         });
     }
 };
-
 
 const confirmQuestion = async (req, res) => {
     try {
@@ -179,9 +166,9 @@ const confirmQuestion = async (req, res) => {
         }
 
         if (
-    question.inputType !== "image" ||
-    !["review_required", "confirmed"].includes(question.status)
-) {
+            question.inputType !== "image" ||
+            !["review_required", "confirmed"].includes(question.status)
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "This question cannot be confirmed."
@@ -241,10 +228,11 @@ const solveQuestion = async (req, res) => {
             questionText = question.questionText;
         }
 
-       const solution = await solveMathQuestion(
-    questionText,
-    question.classLevel
-);
+        const solution = await solveMathQuestion(
+            questionText,
+            question.classLevel
+        );
+
         question.solution = solution;
         question.status = "solved";
 
@@ -266,10 +254,10 @@ const solveQuestion = async (req, res) => {
     }
 };
 
-
 module.exports = {
     submitTextQuestion,
     submitImageQuestion,
     getMyQuestions,
-    confirmQuestion,solveQuestion
+    confirmQuestion,
+    solveQuestion
 };
