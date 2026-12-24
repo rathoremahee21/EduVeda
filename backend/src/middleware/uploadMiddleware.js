@@ -1,11 +1,16 @@
-
 const multer = require("multer");
 const path = require("path");
+const fs = require("fs");
 
-// Decide where uploaded images will be stored
+const uploadDir = path.join(__dirname, "../../uploads");
+
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+}
+
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, "uploads/");
+        cb(null, uploadDir);
     },
 
     filename: (req, file, cb) => {
@@ -16,7 +21,6 @@ const storage = multer.diskStorage({
     }
 });
 
-// Allow onlay image files
 const fileFilter = (req, file, cb) => {
     const allowedTypes = [
         "image/jpeg",
@@ -31,7 +35,6 @@ const fileFilter = (req, file, cb) => {
     }
 };
 
-// Configure upload
 const upload = multer({
     storage: storage,
     fileFilter: fileFilter,
